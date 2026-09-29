@@ -2,6 +2,10 @@
 
 An Obsidian plugin for pulling events from your macOS Calendar app and inserting them directly into your notes. Your agenda is pasted as plain text, with the dates formatted as you want them.
 
+<p align="center">
+<a href="https://github.com/lumargh/obsidian-calendar-list/issues?q=is%3Aissue+is%3Aopen+sort%3Areactions-%2B1-desc">Vote on issues</a> · <a href="https://github.com/lumargh/obsidian-calendar-list/issues/new?labels=bug">Report a bug</a> · <a href="https://github.com/lumargh/obsidian-calendar-list/issues/new?labels=enhancement">Request a feature</a>
+</p>
+
 This plugin is actively being developed, so create a GitHub issue if you have any trouble.
 
 ## Features
