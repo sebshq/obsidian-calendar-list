@@ -193,14 +193,15 @@ function parseIcalBuddyOutput(stdout: string): CalEvent[] {
 
 const ANSI_RE = /\x1b\[[0-9;]*m/g;
 
-async function fetchEvents(start: Date, end: Date, excluded: string[], timeoutMs: number): Promise<CalEvent[]> {
+async function fetchEvents(start: Date, end: Date, included: string[], excluded: string[], timeoutMs: number): Promise<CalEvent[]> {
 	const buddy = findIcalBuddy();
 	const startStr = moment(start).format('YYYY-MM-DD');
 	// icalBuddy's `to:` is inclusive of the given date, so pass the end date as-is.
 	const endStr   = moment(end).format('YYYY-MM-DD');
 
 	const args = ['-iep', 'title,datetime', '-df', '%Y-%m-%d', '-tf', '%H:%M', '-nc', '-b', '###EVT###'];
-	if (excluded.length > 0) args.push('-ec', excluded.join(','));
+	if (included.length > 0) args.push('-ic', included.join(','));
+	else if (excluded.length > 0) args.push('-ec', excluded.join(','));
 	args.push(`eventsFrom:${startStr}`, `to:${endStr}`);
 
 	const { stdout } = await execFileAsync(buddy, args, { timeout: timeoutMs });
@@ -391,10 +392,11 @@ class CalendarEventsSuggest extends EditorSuggest<RangePreset> {
 		const { editor, start, end } = this.context;
 		editor.replaceRange('', start, end);
 		const cursor = editor.getCursor();
-		const { excludedCalendars, timeoutMs } = this.plugin.settings;
+		const { includedCalendars, excludedCalendars, timeoutMs } = this.plugin.settings;
+		const included = includedCalendars.split(',').map(s => s.trim()).filter(Boolean);
 		const excluded = excludedCalendars.split(',').map(s => s.trim()).filter(Boolean);
 		const notice = new Notice('Fetching calendar events…', 0);
-		fetchEvents(preset.start, preset.end, excluded, timeoutMs).then(events => {
+		fetchEvents(preset.start, preset.end, included, excluded, timeoutMs).then(events => {
 			notice.hide();
 			const text = formatEvents(events, this.plugin.settings);
 			editor.replaceRange(text, cursor);
@@ -657,11 +659,12 @@ export default class CalendarEventsPlugin extends Plugin {
 
 	// Fetches events with a progress notice; returns null (after telling the user) on failure.
 	private async fetchRange(range: { start: Date; end: Date }): Promise<CalEvent[] | null> {
-		const { excludedCalendars, timeoutMs } = this.settings;
+		const { includedCalendars, excludedCalendars, timeoutMs } = this.settings;
+		const included = includedCalendars.split(',').map(s => s.trim()).filter(Boolean);
 		const excluded = excludedCalendars.split(',').map(s => s.trim()).filter(Boolean);
 		const notice = new Notice('Fetching calendar events…', 0);
 		try {
-			return await fetchEvents(range.start, range.end, excluded, timeoutMs);
+			return await fetchEvents(range.start, range.end, included, excluded, timeoutMs);
 		} catch (err: any) {
 			console.error('Calendar Events plugin error:', err);
 			new Notice(friendlyError(err));

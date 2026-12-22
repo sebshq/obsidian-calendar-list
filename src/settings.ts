@@ -7,6 +7,7 @@ import { formatEvents, type CalEvent } from './main';
 
 export interface CalendarEventsSettings {
 	suggestTrigger: string;
+	includedCalendars: string;
 	excludedCalendars: string;
 	timeoutMs: number;
 	firstDayOfWeek: number;
@@ -24,6 +25,7 @@ export interface CalendarEventsSettings {
 
 export const DEFAULT_SETTINGS: CalendarEventsSettings = {
 	suggestTrigger: '))',
+	includedCalendars: '',
 	excludedCalendars: '',
 	timeoutMs: 20000,
 	firstDayOfWeek: 0,
@@ -71,6 +73,18 @@ export class CalendarEventsSettingTab extends PluginSettingTab {
 				.setValue(this.plugin.settings.suggestTrigger)
 				.onChange(async (value) => {
 					this.plugin.settings.suggestTrigger = value;
+					await this.plugin.saveSettings();
+				})
+			);
+
+		new Setting(containerEl)
+			.setName('Include only calendars')
+			.setDesc('Comma-separated list of calendar names to use. All other calendars are ignored, and so is the excluded list. Leave empty to use every calendar.')
+			.addText(text => text
+				.setPlaceholder('Work')
+				.setValue(this.plugin.settings.includedCalendars)
+				.onChange(async (value) => {
+					this.plugin.settings.includedCalendars = value;
 					await this.plugin.saveSettings();
 				})
 			);

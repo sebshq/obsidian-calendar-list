@@ -63,6 +63,10 @@ A date format guide with common tokens is included at the bottom of the settings
 
 ---
 
+### Including only some calendars
+
+To work with one calendar, enter its name under **Include only calendars** in settings. Every other calendar is ignored, and so is the excluded list. Separate several names with commas.
+
 ### Excluding calendars
 
 Large or slow calendars (Birthdays, Siri Suggestions, subscription calendars) can make fetches sluggish. Add them to the **Excluded calendars** list in settings to skip them entirely. You can also increase the timeout if you have remote calendars that are just slow.
